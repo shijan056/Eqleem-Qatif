@@ -190,7 +190,7 @@
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async OneSignal => {
-  await OneSignal.init({ appId: "YOUR_APP_ID" });
+  await OneSignal.init({ appId: "bd896bb4-df04-431d-8bde-327f77b01d7b" });
   document.getElementById('bell').onclick = async () => {
     await OneSignal.User.PushSubscription.optIn();
     alert(OneSignal.Notifications.permission ? 'চালু হয়েছে ✅' : 'Notification Allow করো');
