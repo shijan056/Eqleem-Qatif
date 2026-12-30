@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>আমার বেতনের হিসাব</title>
+<style>
+:root{--bg:#eef4f3;--card:#fff;--ink:#102a2c;--teal:#0b6b6e;--red:#b3261e;--line:#c5d8d6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2022;--card:#17302f;--ink:#e6f2f0;--teal:#57c2bd;--red:#ff8a80;--line:#2d4b4a;color-scheme:dark}}
+body{margin:0 auto;max-width:520px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Bengali",sans-serif}
+h1{font-size:1.4rem;color:var(--teal)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0}
+input{font:inherit;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);max-width:48%}
+button{font:inherit;padding:8px 14px;border:1px solid var(--teal);border-radius:6px;background:none;color:var(--teal)}
+img{max-width:100%}
+table{width:100%;border-collapse:collapse}td{padding:3px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
+.km{font-size:1.6rem;font-weight:700;color:var(--teal)}.neg{color:var(--red)}
+</style>
+</head>
+<body>
+<h1>আমার বেতনের হিসাব</h1>
+<section>
+<label>রিপোর্টের ছবি <input type="file" id="file" accept="image/*"></label>
+<p id="status">ছবি দিন, তারপর নিচের সংখ্যাগুলো ছবির সাথে মিলিয়ে নিন।</p>
+<img id="preview" alt="">
+</section>
+<section id="form"></section>
+<button id="save">হিসাব সেভ করুন</button>
+<div id="list"></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+// [key, বাংলা নাম, ডিফল্ট, রিপোর্টের ইংরেজি লেবেল]
+const F=[
+['month','মাস','',null],
+['orders','অর্ডার সংখ্যা','',/Completed Orders/i],
+['rate','অর্ডার প্রতি রেট',8,null],
+['cat','ক্যাটাগরি বোনাস','',/Evaluation/i],
+['total','Total Bonus','',/Total Bonus/i],
+['wallet','ওয়ালেট (মাইনাস হলে - দিন)',0,/Monthly Balance/i],
+['company','কোম্পানির কাটা',2300,null],
+['gas','পেট্রোল',0,/Gasoline/i],
+['adv','অগ্রিম বেতন',0,/Advance/i],
+['stak','পুনরাবৃত্ত অর্ডার',0,/stak/i],
+['accept','অ্যাকসেপ্টেন্স জরিমানা',0,/Acceptance/i],
+['absent','অনুপস্থিতি জরিমানা',0,/absence/i],
+['declined','অর্ডার বাতিল জরিমানা',0,/declined/i],
+['noshow','অনুপস্থিত (no show)',0,/no.?show/i],
+['car','গাড়ি ভাড়া',0,/Car Rent/i],
+['loan','ঋণ পরিশোধ',0,/Loan/i],
+['debt','দেনা পরিশোধ',0,/Debt/i]];
+const DED=F.slice(6);
+const $=id=>document.getElementById(id);
+$('form').innerHTML=F.map(([k,n,d])=>`<label>${n}<input id="${k}" type="${k==='month'?'month':'number'}" step="any" value="${d}"></label>`).join('');
+let data={};
+try{data=JSON.parse(localStorage.getItem('salary'))||{}}catch(e){}
+const fmt=n=>n.toFixed(2);
+function calc(r){
+ const ded=DED.reduce((s,[k])=>s+Math.abs(+r[k]||0),0);
+ const km=(+r.total)+ded-(+r.wallet||0)-r.orders*r.rate-(+r.cat);
+ return{ded,km};
+}
+function render(){
+ $('list').innerHTML=Object.keys(data).sort().reverse().map(m=>{
+  const r=data[m],{ded,km}=calc(r);
+  const rows=DED.filter(([k])=>+r[k]).map(([k,n])=>`<tr><td>${n}</td><td class="neg">−${fmt(Math.abs(r[k]))}</td></tr>`).join('');
+  const w=+r.wallet||0;
+  return `<section><b>${m}</b><div>কিলোমিটারের টাকা</div><div class="km">${fmt(km)} রিয়াল</div>
+  <table><tr><td>অর্ডার (${+r.orders} × ${+r.rate})</td><td>${fmt(r.orders*r.rate)}</td></tr>
+  <tr><td>ক্যাটাগরি বোনাস</td><td>${fmt(+r.cat)}</td></tr>${rows}
+  <tr><td>ওয়ালেট</td><td>${fmt(w)}</td></tr>
+  <tr><td>মোট কর্তন (ওয়ালেট ছাড়া)</td><td>${fmt(ded)}</td></tr>
+  <tr><td><b>হাতে পাবেন</b></td><td><b>${fmt(+r.total)}</b></td></tr></table>
+  <p><button data-edit="${m}">বদলান</button> <button data-del="${m}">মুছুন</button></p></section>`}).join('');
+}
+function store(){try{localStorage.setItem('salary',JSON.stringify(data))}catch(e){$('status').textContent='ব্রাউজারে সেভ করা যায়নি।'}}
+$('save').onclick=()=>{
+ const r={};F.forEach(([k])=>r[k]=$(k).value);
+ if(['month','orders','rate','cat','total'].some(k=>r[k]==='')){$('status').textContent='মাস, অর্ডার, রেট, বোনাস ও Total Bonus পূরণ করুন।';scrollTo(0,0);return}
+ data[r.month]=r;store();render();$('status').textContent='সেভ হয়েছে।';
+};
+$('list').onclick=e=>{
+ const {edit,del}=e.target.dataset;
+ if(edit){F.forEach(([k])=>$(k).value=data[edit][k]);scrollTo(0,0)}
+ if(del){if(e.target.textContent!=='নিশ্চিত মুছুন'){e.target.textContent='নিশ্চিত মুছুন';return}delete data[del];store();render()}
+};
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ $('preview').src=URL.createObjectURL(f);
+ F.forEach(([k,,d])=>{if(k!=='month')$(k).value=d});
+ $('status').textContent='ছবি পড়া হচ্ছে…';
+ try{
+  const {data:o}=await Tesseract.recognize(f,'eng');
+  for(const line of o.text.split('\n'))for(const [k,,,re] of F){
+   if(!re||!re.test(line))continue;
+   const n=line.replace(/,/g,'').match(/-?\d+(\.\d+)?/);
+   if(n)$(k).value=n[0];
+  }
+  $('status').textContent='পড়া শেষ। ভুল থাকতে পারে, প্রতিটি সংখ্যা ছবির সাথে মিলিয়ে নিন।';
+ }catch(err){$('status').textContent='ছবি পড়া যায়নি। সংখ্যাগুলো হাতে লিখুন।'}
+};
+render();
+</script>
+</body>
+</html>
