@@ -84,13 +84,34 @@ $('list').onclick=e=>{
  if(edit){F.forEach(([k])=>$(k).value=data[edit][k]);scrollTo(0,0)}
  if(del){if(e.target.textContent!=='নিশ্চিত মুছুন'){e.target.textContent='নিশ্চিত মুছুন';return}delete data[del];store();render()}
 };
+// ছবি পরিষ্কার করা: আরবি অংশ কাটা, বড় করা, টেবিলের দাগ মোছা
+async function clean(f){
+ const im=await createImageBitmap(f),W=1512,H=Math.round(im.height*W/(im.width*.7));
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');x.drawImage(im,0,0,im.width*.7,im.height,0,0,W,H);
+ const d=x.getImageData(0,0,W,H),p=d.data;
+ const dark=new Uint8Array(W*H);
+ for(let i=0;i<W*H;i++)dark[i]=(.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2])<170?1:0;
+ const out=dark.slice();
+ const scan=(lines,len,idx,max)=>{for(let a=0;a<lines;a++){let s=0;for(let b=0;b<=len;b++){
+  if(b<len&&dark[idx(a,b)])continue;
+  if(b-s>max)for(let k=s;k<b;k++)out[idx(a,k)]=0;
+  s=b+1}}};
+ scan(H,W,(y,i)=>y*W+i,W*.25);
+ scan(W,H,(i,y)=>y*W+i,90);
+ for(let i=0;i<W*H;i++){p[i*4]=p[i*4+1]=p[i*4+2]=out[i]?0:255;p[i*4+3]=255}
+ x.putImageData(d,0,0);return c;
+}
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  $('preview').src=URL.createObjectURL(f);
  F.forEach(([k,,d])=>{if(k!=='month')$(k).value=d});
  $('status').textContent='ছবি পড়া হচ্ছে…';
  try{
-  const {data:o}=await Tesseract.recognize(f,'eng');
+  const w=await Tesseract.createWorker('eng');
+  await w.setParameters({tessedit_pageseg_mode:'6'});
+  const {data:o}=await w.recognize(await clean(f));
+  await w.terminate();
   for(const line of o.text.split('\n'))for(const [k,,,re] of F){
    if(!re||!re.test(line))continue;
    const n=line.replace(/,/g,'').match(/-?\d+(\.\d+)?/);
