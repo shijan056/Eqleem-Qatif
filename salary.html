@@ -37,7 +37,7 @@ const F=[
 ['rate','অর্ডার প্রতি রেট',8,null],
 ['cat','ক্যাটাগরি বোনাস','',/Evaluation/i],
 ['total','Total Bonus','',/Total Bonus/i],
-['wallet','ওয়ালেট (মাইনাস হলে - দিন)',0,/Monthly Balance/i],
+['wallet','ওয়ালেট (কাটা যাবে)',0,/Monthly Balance/i],
 ['company','কোম্পানির কাটা',2300,null],
 ['gas','পেট্রোল',0,/Gasoline/i],
 ['adv','অগ্রিম বেতন',0,/Advance/i],
@@ -49,7 +49,7 @@ const F=[
 ['car','গাড়ি ভাড়া',0,/Car Rent/i],
 ['loan','ঋণ পরিশোধ',0,/Loan/i],
 ['debt','দেনা পরিশোধ',0,/Debt/i]];
-const DED=F.slice(6);
+const DED=F.slice(5);
 const $=id=>document.getElementById(id);
 $('form').innerHTML=F.map(([k,n,d])=>`<label>${n}<input id="${k}" type="${k==='month'?'month':'number'}" step="any" value="${d}"></label>`).join('');
 let data={};
@@ -57,19 +57,17 @@ try{data=JSON.parse(localStorage.getItem('salary'))||{}}catch(e){}
 const fmt=n=>n.toFixed(2);
 function calc(r){
  const ded=DED.reduce((s,[k])=>s+Math.abs(+r[k]||0),0);
- const km=(+r.total)+ded-(+r.wallet||0)-r.orders*r.rate-(+r.cat);
+ const km=(+r.total)+ded-r.orders*r.rate-(+r.cat);
  return{ded,km};
 }
 function render(){
  $('list').innerHTML=Object.keys(data).sort().reverse().map(m=>{
   const r=data[m],{ded,km}=calc(r);
   const rows=DED.filter(([k])=>+r[k]).map(([k,n])=>`<tr><td>${n}</td><td class="neg">−${fmt(Math.abs(r[k]))}</td></tr>`).join('');
-  const w=+r.wallet||0;
   return `<section><b>${m}</b><div>কিলোমিটারের টাকা</div><div class="km">${fmt(km)} রিয়াল</div>
   <table><tr><td>অর্ডার (${+r.orders} × ${+r.rate})</td><td>${fmt(r.orders*r.rate)}</td></tr>
   <tr><td>ক্যাটাগরি বোনাস</td><td>${fmt(+r.cat)}</td></tr>${rows}
-  <tr><td>ওয়ালেট</td><td>${fmt(w)}</td></tr>
-  <tr><td>মোট কর্তন (ওয়ালেট ছাড়া)</td><td>${fmt(ded)}</td></tr>
+  <tr><td>মোট কর্তন</td><td>${fmt(ded)}</td></tr>
   <tr><td><b>হাতে পাবেন</b></td><td><b>${fmt(+r.total)}</b></td></tr></table>
   <p><button data-edit="${m}">বদলান</button> <button data-del="${m}">মুছুন</button></p></section>`}).join('');
 }
