@@ -144,5 +144,23 @@ document.getElementById('bell').onclick = async () => {
   } catch (e) { alert('সমস্যা: ' + (e.message || e)); }
 };
 </script>
+ <style>
+.notify-top{position:fixed!important;
+  top:calc(8px + env(safe-area-inset-top,0px))!important;
+  bottom:auto!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;margin:0!important;
+  z-index:9999;width:max-content;max-width:92vw;
+  background:#0b6b6e!important;color:#fff!important}
+body{padding-top:72px!important}
+</style>
+<script>
+function moveNotify(){
+  document.querySelectorAll('button,a').forEach(b=>{
+    if(b.textContent.includes('নোটিফিকেশন'))b.classList.add('notify-top');
+  });
+}
+moveNotify();
+new MutationObserver(moveNotify).observe(document.body,{childList:true,subtree:true});
+</script>
 </body>
 </html>
