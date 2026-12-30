@@ -1,178 +1,127 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>রাইডার বেতন হিসাব</title>
- <a href="/salary.html" class="salary-card">
-  <span class="salary-icon">💰</span>
-  <span>
-    <strong>বেতনের হিসাব</strong>
-    <small>কিলোমিটার ও কর্তন দেখুন</small>
-  </span>
-</a>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>আমার বেতনের হিসাব</title>
 <style>
-.salary-card{display:flex;align-items:center;gap:14px;max-width:420px;
-  margin:16px auto;padding:16px;border-radius:14px;
-  background:#0b6b6e;color:#fff;text-decoration:none;
-  border-bottom:4px solid #e5b72f}
-.salary-card:hover{background:#09585b}
-.salary-card:focus-visible{outline:3px solid #e5b72f;outline-offset:3px}
-.salary-icon{font-size:30px}
-.salary-card strong{display:block;font-size:19px}
-.salary-card small{font-size:14px}
-</style>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', 'Noto Sans Bengali', Tahoma, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-    color: #1f2937;
-  }
-  .card {
-    width: 100%;
-    max-width: 440px;
-    background: #ffffff;
-    border-radius: 24px;
-    box-shadow: 0 25px 60px rgba(0,0,0,0.35);
-    overflow: hidden;
-  }
-  .header {
-    padding: 28px 24px;
-    text-align: center;
-    background: linear-gradient(135deg, #f7971e, #ffd200);
-    color: #3b2a00;
-  }
-  .header .icon { font-size: 40px; }
-  .header h1 { font-size: 22px; margin-top: 6px; }
-  .header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
-  .body { padding: 24px; }
-  .field { margin-bottom: 18px; }
-  label {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: #374151;
-  }
-  input, select {
-    width: 100%;
-    padding: 13px 14px;
-    font-size: 16px;
-    border: 2px solid #e5e7eb;
-    border-radius: 12px;
-    background: #f9fafb;
-    outline: none;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  input:focus, select:focus {
-    border-color: #f7971e;
-    box-shadow: 0 0 0 4px rgba(247,151,30,0.18);
-    background: #fff;
-  }
-  button {
-    width: 100%;
-    padding: 15px;
-    font-size: 17px;
-    font-weight: 700;
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    cursor: pointer;
-    background: linear-gradient(135deg, #11998e, #38ef7d);
-    box-shadow: 0 8px 20px rgba(17,153,142,0.35);
-    transition: transform .15s, box-shadow .15s;
-  }
-  button:hover { transform: translateY(-2px); }
-  button:active { transform: translateY(0); }
-  .result {
-    display: none;
-    margin-top: 22px;
-    background: #f8fafc;
-    border-radius: 16px;
-    padding: 18px;
-    animation: pop .35s ease;
-  }
-  @keyframes pop {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 0;
-    font-size: 15px;
-    border-bottom: 1px dashed #d1d5db;
-  }
-  .row:last-of-type { border-bottom: none; }
-  .row.minus span:last-child { color: #dc2626; font-weight: 700; white-space: nowrap; }
-  .row.gross { font-weight: 700; border-top: 2px solid #cbd5e1; margin-top: 4px; }
-  .net {
-    margin-top: 14px;
-    padding: 18px;
-    text-align: center;
-    border-radius: 14px;
-    color: #fff;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-  }
-  .net small { display: block; font-size: 13px; opacity: 0.85; }
-  .net strong { display: block; font-size: 30px; margin-top: 4px; }
+:root{--bg:#eef4f3;--card:#fff;--ink:#102a2c;--teal:#0b6b6e;--red:#b3261e;--line:#c5d8d6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2022;--card:#17302f;--ink:#e6f2f0;--teal:#57c2bd;--red:#ff8a80;--line:#2d4b4a;color-scheme:dark}}
+body{margin:0 auto;max-width:520px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Bengali",sans-serif}
+h1{font-size:1.4rem;color:var(--teal)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0}
+input{font:inherit;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);max-width:48%}
+button{font:inherit;padding:8px 14px;border:1px solid var(--teal);border-radius:6px;background:none;color:var(--teal)}
+img{max-width:100%}
+table{width:100%;border-collapse:collapse}td{padding:3px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
+.km{font-size:1.6rem;font-weight:700;color:var(--teal)}.neg{color:var(--red)}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <div class="icon">🏍️</div>
-      <h1>মাসিক বেতন হিসাব</h1>
-      <p>রাইডারদের জন্য সহজ হিসাব</p>
-    </div>
-    <div class="body">
-      <div class="field">
-        <label for="orders">মাসের মোট অর্ডার</label>
-        <input type="number" id="orders" min="0" placeholder="যেমন: 650">
-      </div>
-      <div class="field">
-        <label for="category">এই মাসের ক্যাটাগরি</label>
-        <select id="category">
-          <option value="2.75">এ (প্রতি অর্ডারে ২.৭৫)</option>
-          <option value="2.25">বি (প্রতি অর্ডারে ২.২৫)</option>
-          <option value="1.75" selected>সি (প্রতি অর্ডারে ১.৭৫)</option>
-          <option value="1.25">ডি (প্রতি অর্ডারে ১.২৫)</option>
-          <option value="0.75">ই (প্রতি অর্ডারে ০.৭৫)</option>
-          <option value="0">এফ (কোনো বোনাস নেই)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="km">কিলোমিটারের টাকা (মাস শেষে)</label>
-        <input type="number" id="km" min="0" step="0.01" placeholder="যেমন: 900">
-      </div>
-      <div class="field">
-        <label for="stack">স্ট্যাক অর্ডারের কর্তন (রিয়াল)</label>
-        <input type="number" id="stack" min="0" step="0.01" placeholder="যেমন: 120">
-      </div>
-      <button onclick="calculate()">হিসাব করো</button>
-
-      <div class="result" id="result">
-        <div class="row"><span>অর্ডার বেতন (প্রতি অর্ডার ৮ রিয়াল)</span><span id="base"></span></div>
-        <div class="row"><span>ক্যাটাগরি বোনাস</span><span id="bonus"></span></div>
-        <div class="row"><span>কিলোমিটারের টাকা</span><span id="kmOut"></span></div>
-        <div class="row gross"><span>মোট বেতন</span><span id="gross"></span></div>
-        <div class="row minus"><span>কোম্পানির কর্তন</span><span>- 2,300.00 রিয়াল</span></div>
-        <div class="row minus"><span>স্ট্যাক অর্ডারের কর্তন</span><span id="stackOut"></span></div>
-        <div class="net">
-          <small>হাতে পাওয়া বেতন</small>
-          <strong id="net"></strong>
-        </div>
-      </div>
-    </div>
-  </div>
+<h1>আমার বেতনের হিসাব</h1>
+<section>
+<label>রিপোর্টের ছবি <input type="file" id="file" accept="image/*"></label>
+<p id="status">ছবি দিন, তারপর নিচের সংখ্যাগুলো ছবির সাথে মিলিয়ে নিন।</p>
+<img id="preview" alt="">
+</section>
+<section id="form"></section>
+<button id="save">হিসাব সেভ করুন</button>
+<div id="list"></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+// [key, বাংলা নাম, ডিফল্ট, রিপোর্টের ইংরেজি লেবেল]
+const F=[
+['month','মাস','',null],
+['orders','অর্ডার সংখ্যা','',/Completed Orders/i],
+['rate','অর্ডার প্রতি রেট',8,null],
+['cat','ক্যাটাগরি বোনাস','',/Evaluation/i],
+['total','Total Bonus','',/Total Bonus/i],
+['wallet','ওয়ালেট (কাটা যাবে)',0,/Monthly Balance/i],
+['company','কোম্পানির কাটা',2300,null],
+['gas','পেট্রোল',0,/Gasoline/i],
+['adv','অগ্রিম বেতন',0,/Advance/i],
+['stak','পুনরাবৃত্ত অর্ডার',0,/stak/i],
+['accept','অ্যাকসেপ্টেন্স জরিমানা',0,/Acceptance/i],
+['absent','অনুপস্থিতি জরিমানা',0,/absence/i],
+['declined','অর্ডার বাতিল জরিমানা',0,/declined/i],
+['noshow','অনুপস্থিত (no show)',0,/no.?show/i],
+['car','গাড়ি ভাড়া',0,/Car Rent/i],
+['loan','ঋণ পরিশোধ',0,/Loan/i],
+['debt','দেনা পরিশোধ',0,/Debt/i]];
+const DED=F.slice(5);
+const $=id=>document.getElementById(id);
+$('form').innerHTML=F.map(([k,n,d])=>`<label>${n}<input id="${k}" type="${k==='month'?'month':'number'}" step="any" value="${d}"></label>`).join('');
+let data={};
+try{data=JSON.parse(localStorage.getItem('salary'))||{}}catch(e){}
+const fmt=n=>n.toFixed(2);
+function calc(r){
+ const ded=DED.reduce((s,[k])=>s+Math.abs(+r[k]||0),0);
+ const km=(+r.total)+ded-r.orders*r.rate-(+r.cat);
+ return{ded,km};
+}
+function render(){
+ $('list').innerHTML=Object.keys(data).sort().reverse().map(m=>{
+  const r=data[m],{ded,km}=calc(r);
+  const rows=DED.filter(([k])=>+r[k]).map(([k,n])=>`<tr><td>${n}</td><td class="neg">−${fmt(Math.abs(r[k]))}</td></tr>`).join('');
+  return `<section><b>${m}</b><div>কিলোমিটারের টাকা</div><div class="km">${fmt(km)} রিয়াল</div>${km<0||km>r.orders*r.rate?'<p class="neg">হিসাবটি অস্বাভাবিক। Total Bonus ও অন্য সংখ্যাগুলো ছবির সাথে মিলিয়ে দেখুন।</p>':''}
+  <table><tr><td>অর্ডার (${+r.orders} × ${+r.rate})</td><td>${fmt(r.orders*r.rate)}</td></tr>
+  <tr><td>ক্যাটাগরি বোনাস</td><td>${fmt(+r.cat)}</td></tr>${rows}
+  <tr><td>মোট কর্তন</td><td>${fmt(ded)}</td></tr>
+  <tr><td><b>হাতে পাবেন</b></td><td><b>${fmt(+r.total)}</b></td></tr></table>
+  <p><button data-edit="${m}">বদলান</button> <button data-del="${m}">মুছুন</button></p></section>`}).join('');
+}
+function store(){try{localStorage.setItem('salary',JSON.stringify(data))}catch(e){$('status').textContent='ব্রাউজারে সেভ করা যায়নি।'}}
+$('save').onclick=()=>{
+ const r={};F.forEach(([k])=>r[k]=$(k).value);
+ if(['month','orders','rate','cat','total'].some(k=>r[k]==='')){$('status').textContent='মাস, অর্ডার, রেট, বোনাস ও Total Bonus পূরণ করুন।';scrollTo(0,0);return}
+ data[r.month]=r;store();render();$('status').textContent='সেভ হয়েছে।';
+};
+$('list').onclick=e=>{
+ const {edit,del}=e.target.dataset;
+ if(edit){F.forEach(([k])=>$(k).value=data[edit][k]);scrollTo(0,0)}
+ if(del){if(e.target.textContent!=='নিশ্চিত মুছুন'){e.target.textContent='নিশ্চিত মুছুন';return}delete data[del];store();render()}
+};
+// ছবি পরিষ্কার করা: আরবি অংশ কাটা, বড় করা, টেবিলের দাগ মোছা
+async function clean(f){
+ const im=await createImageBitmap(f),W=1512,H=Math.round(im.height*W/(im.width*.7));
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');x.drawImage(im,0,0,im.width*.7,im.height,0,0,W,H);
+ const d=x.getImageData(0,0,W,H),p=d.data;
+ const dark=new Uint8Array(W*H);
+ for(let i=0;i<W*H;i++)dark[i]=(.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2])<170?1:0;
+ const out=dark.slice();
+ const scan=(lines,len,idx,max)=>{for(let a=0;a<lines;a++){let s=0;for(let b=0;b<=len;b++){
+  if(b<len&&dark[idx(a,b)])continue;
+  if(b-s>max)for(let k=s;k<b;k++)out[idx(a,k)]=0;
+  s=b+1}}};
+ scan(H,W,(y,i)=>y*W+i,W*.25);
+ scan(W,H,(i,y)=>y*W+i,90);
+ for(let i=0;i<W*H;i++){p[i*4]=p[i*4+1]=p[i*4+2]=out[i]?0:255;p[i*4+3]=255}
+ x.putImageData(d,0,0);return c;
+}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ $('preview').src=URL.createObjectURL(f);
+ F.forEach(([k,,d])=>{if(k!=='month')$(k).value=d});
+ $('status').textContent='ছবি পড়া হচ্ছে…';
+ try{
+  const w=await Tesseract.createWorker('eng');
+  await w.setParameters({tessedit_pageseg_mode:'6'});
+  const {data:o}=await w.recognize(await clean(f));
+  await w.terminate();
+  const got=new Set();
+  for(const line of o.text.split('\n'))for(const [k,,,re] of F){
+   if(!re||!re.test(line))continue;
+   const n=line.replace(/,/g,'').match(/-?\d+(\.\d+)?/);
+   if(n&&(k==='orders'||/\.\d\d$/.test(n[0]))){$(k).value=n[0];got.add(k)}
+  }
+  const miss=F.filter(([k,,,re])=>re&&!got.has(k)).map(([,n])=>n);
+  $('status').textContent=(miss.length?'পড়া যায়নি, হাতে লিখুন: '+miss.join(', ')+'। ':'')+'প্রতিটি সংখ্যা ছবির সাথে মিলিয়ে নিন।';
+ }catch(err){$('status').textContent='ছবি পড়া যায়নি। সংখ্যাগুলো হাতে লিখুন।'}
+};
+render();
+</script>
 
 <div style="position:fixed;bottom:10px;left:10px;right:10px;text-align:center">
   <button id="bell" type="button" style="width:auto">🔔 শিডিউল নোটিফিকেশন চালু করো</button>
