@@ -183,5 +183,26 @@
     document.getElementById('result').style.display = 'block';
   }
 </script>
+ <div style="position:fixed;bottom:10px;left:10px;right:10px;text-align:center">
+  <select id="batch" style="width:auto">
+    <option value="1">ব্যাচ ১</option>
+    <option value="2">ব্যাচ ২</option>
+    <option value="3">ব্যাচ ৩</option>
+  </select>
+  <button id="bell" style="width:auto">🔔 শিডিউল নোটিফিকেশন</button>
+</div>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async OneSignal => {
+  await OneSignal.init({ appId: "YOUR_APP_ID" });
+  document.getElementById('bell').onclick = async () => {
+    await OneSignal.User.PushSubscription.optIn();
+    if (!OneSignal.Notifications.permission) return alert('Notification Allow করো');
+    OneSignal.User.addTag('batch', document.getElementById('batch').value);
+    alert('চালু হয়েছে ✅');
+  };
+});
+</script>
 </body>
 </html>
