@@ -64,7 +64,7 @@ function render(){
  $('list').innerHTML=Object.keys(data).sort().reverse().map(m=>{
   const r=data[m],{ded,km}=calc(r);
   const rows=DED.filter(([k])=>+r[k]).map(([k,n])=>`<tr><td>${n}</td><td class="neg">−${fmt(Math.abs(r[k]))}</td></tr>`).join('');
-  return `<section><b>${m}</b><div>কিলোমিটারের টাকা</div><div class="km">${fmt(km)} রিয়াল</div>
+  return `<section><b>${m}</b><div>কিলোমিটারের টাকা</div><div class="km">${fmt(km)} রিয়াল</div>${km<0||km>r.orders*r.rate?'<p class="neg">হিসাবটি অস্বাভাবিক। Total Bonus ও অন্য সংখ্যাগুলো ছবির সাথে মিলিয়ে দেখুন।</p>':''}
   <table><tr><td>অর্ডার (${+r.orders} × ${+r.rate})</td><td>${fmt(r.orders*r.rate)}</td></tr>
   <tr><td>ক্যাটাগরি বোনাস</td><td>${fmt(+r.cat)}</td></tr>${rows}
   <tr><td>মোট কর্তন</td><td>${fmt(ded)}</td></tr>
@@ -110,12 +110,14 @@ $('file').onchange=async e=>{
   await w.setParameters({tessedit_pageseg_mode:'6'});
   const {data:o}=await w.recognize(await clean(f));
   await w.terminate();
+  const got=new Set();
   for(const line of o.text.split('\n'))for(const [k,,,re] of F){
    if(!re||!re.test(line))continue;
    const n=line.replace(/,/g,'').match(/-?\d+(\.\d+)?/);
-   if(n)$(k).value=n[0];
+   if(n&&(k==='orders'||/\.\d\d$/.test(n[0]))){$(k).value=n[0];got.add(k)}
   }
-  $('status').textContent='পড়া শেষ। ভুল থাকতে পারে, প্রতিটি সংখ্যা ছবির সাথে মিলিয়ে নিন।';
+  const miss=F.filter(([k,,,re])=>re&&!got.has(k)).map(([,n])=>n);
+  $('status').textContent=(miss.length?'পড়া যায়নি, হাতে লিখুন: '+miss.join(', ')+'। ':'')+'প্রতিটি সংখ্যা ছবির সাথে মিলিয়ে নিন।';
  }catch(err){$('status').textContent='ছবি পড়া যায়নি। সংখ্যাগুলো হাতে লিখুন।'}
 };
 render();
